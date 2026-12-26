@@ -57,6 +57,7 @@ player.setMuted(settings.muted);
 
 const frameTimes = [];
 
+const intro = document.getElementById('intro');
 let replaced = false;
 let visionReady = false;
 let visionLoading = false;
@@ -733,10 +734,7 @@ function onFrame(now, metadata) {
 
   if (looking) return;
 
-  if (!visionReady || visionLoading || video.videoWidth === 0) {
-    if (!visionReady) ui.showLoading('LOADING HAND TRACKING...', 'Everything runs on this device.');
-    return;
-  }
+  if (!visionReady || visionLoading || video.videoWidth === 0) return;
 
   const rawT = frameTime(now, metadata);
   const t = lastT === null ? rawT : Math.max(lastT + 1, rawT);
@@ -759,7 +757,8 @@ function scheduleRestart(delayMs = 300) {
 }
 
 async function restart() {
-  if (replaced) return;
+  // The camera stays off until somebody has pressed START.
+  if (replaced || !intro.hidden) return;
   runId += 1;
   stopEverything();
   ui.hideTrouble();
@@ -772,7 +771,6 @@ async function restart() {
   stats.picturesPerSecond = 0;
 
   ui.showLoading('STARTING CAMERA...', 'Getting hand tracking ready.');
-  if (!visionReady && !visionLoading) loadVision();
 
   const controller = new AbortController();
   openController = controller;
@@ -790,6 +788,8 @@ async function restart() {
     stats.isReady = visionReady;
     if (!visionReady) {
       ui.showLoading('LOADING HAND TRACKING...', 'Everything runs on this device.');
+      // Only with the camera on it says so when it fails. While an earlier one still loads, this does nothing.
+      loadVision();
     } else {
       ui.hideLoading();
       startReplayIfReady();
@@ -834,6 +834,15 @@ const hussCam = {
   restart,
 };
 window.hussCam = hussCam;
+
+const startBtn = document.getElementById('start-btn');
+startBtn.addEventListener('click', () => {
+  // Browsers allow sound only from a click on.
+  ui.tryUnlockAudio();
+  intro.hidden = true;
+  document.querySelector('.poster').inert = false;
+  restart();
+});
 
 ui.retryBtn.addEventListener('click', () => {
   restart();
@@ -882,5 +891,11 @@ window.addEventListener('beforeunload', () => {
 
 syncGameUI(performance.now());
 ui.restoreSavedSounds();
-loadVision();
-restart();
+// Loading freezes the page for some seconds. So the opening runs first, down to its last part, and START can be pressed only after
+// the loading. If that failed, the game tries again and says so.
+const opening = intro.querySelector('.intro-by').getAnimations().map((part) => part.finished);
+Promise.allSettled(opening).then(loadVision).then(() => {
+  startBtn.textContent = 'START';
+  startBtn.disabled = false;
+  startBtn.focus();
+});

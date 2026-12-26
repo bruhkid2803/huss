@@ -1277,7 +1277,7 @@ export function createUI({
   });
 
   function isDialogOpen() {
-    return Boolean(settingsDialog.open || statsDialog.open || replayDialog.open || studio.isOpen());
+    return document.querySelector('.intro:not([hidden]), dialog[open]') !== null;
   }
 
   // Keyboard shortcuts (F, P, R, M, Space do nothing while typing or while any dialog is open; P still brings the small window back)

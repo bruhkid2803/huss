@@ -2180,7 +2180,269 @@ body.mini-body {
   text-shadow: 2px 2px 0 var(--red);
 }
 
+/* Opening screen. START takes it away. */
+.intro {
+  /* Everything in here is measured in em, so the whole poster grows and shrinks with the window. */
+  font-size: min(1.25vw, 2vh);
+  --reach: 22.6em;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.intro > * {
+  position: relative;
+  z-index: 1;
+}
+
+.intro::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 80vmax);
+  top: calc(40% - 80vmax);
+  width: 160vmax;
+  height: 160vmax;
+  background: repeating-conic-gradient(#F29F05 0 7.5deg, transparent 0 15deg);
+  animation: intro-turn 80s linear infinite;
+}
+
+.intro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('halftone.svg');
+}
+
+.intro-art {
+  display: grid;
+  place-items: center;
+  width: 62em;
+  height: 29em;
+}
+
+.intro-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--sticker);
+  stroke: var(--ink);
+  stroke-width: 0.55em;
+  stroke-linejoin: round;
+  filter: drop-shadow(0.7em 0.7em 0 var(--ink));
+  animation: intro-pow 0.4s 0.27s backwards;
+}
+
+.intro-burst polygon {
+  vector-effect: non-scaling-stroke;
+}
+
+.intro-title {
+  position: relative;
+  display: flex;
+  gap: 1em;
+  margin: 0;
+  font-size: 1em;
+  animation: intro-stamp 0.25s 0.45s cubic-bezier(0.3, 0, 0.6, 1) backwards;
+}
+
+.intro-title svg {
+  height: 10.4em;
+  overflow: visible;
+  fill: var(--ink);
+  filter: drop-shadow(0.55em 0.35em 0 var(--red));
+}
+
+.intro-title text {
+  font: 900 200px var(--font-display);
+  font-synthesis: none;
+}
+
+.intro-glove {
+  position: absolute;
+  left: -7.8em;
+  top: 14.2em;
+  width: 16.5em;
+  rotate: -16deg;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  animation: intro-punch 0.65s backwards;
+}
+
+.intro-glove-right {
+  left: auto;
+  right: -7.4em;
+  top: -0.6em;
+  scale: -1 1;
+}
+
+.glove-red {
+  fill: var(--red);
+}
+
+.glove-cuff {
+  fill: var(--sticker);
+}
+
+.glove-band {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.glove-shine {
+  fill: none;
+  stroke: var(--sticker);
+}
+
+.intro-by {
+  width: 110vw;
+  margin: -2.2em 0 0;
+  rotate: -3deg;
+  text-align: center;
+  color: var(--sticker);
+  background: var(--red) url('star.svg') center / auto 4.4em repeat-x;
+  border: solid var(--ink);
+  border-width: 0.45em 0;
+  animation: intro-tape 0.4s 0.65s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+.intro-by span {
+  display: inline-block;
+  padding: 0.18em 0.6em 0.22em;
+  background: var(--red);
+  font: 900 3.6em/1.05 var(--font-display);
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+}
+
+.intro-by b {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.intro-start {
+  min-width: 4.7em;
+  margin-top: 0.55em;
+  padding: 0.12em 0.3em 0.16em;
+  font: 900 4.2em/1.05 var(--font-display);
+  font-synthesis: none;
+  letter-spacing: 0.04em;
+  border-width: 0.11em;
+  box-shadow: 0.13em 0.13em 0 var(--ink);
+}
+
+.intro-start:enabled {
+  animation: intro-pow 0.4s;
+}
+
+.intro-start:disabled {
+  color: var(--ink);
+  background: var(--sticker);
+  cursor: progress;
+}
+
+.intro-start:disabled,
+.intro-note {
+  animation: intro-fade 0.2s 0.85s backwards;
+}
+
+.intro-note {
+  max-width: 88vw;
+  margin: 1.5em 0 0;
+  font-size: 1.45em;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .intro {
+    font-size: min(4.1vw, 1.9vh);
+    --reach: 1.6em;
+  }
+
+  .intro-art {
+    width: 24em;
+    height: 27em;
+    margin-top: 5em;
+  }
+
+  .intro-title {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  .intro-title svg {
+    height: 7em;
+  }
+
+  .intro-glove {
+    left: -1em;
+    top: -6.5em;
+    width: 11.5em;
+  }
+
+  .intro-glove-right {
+    left: auto;
+    right: -1em;
+  }
+
+  .intro-by span {
+    font-size: 2.15em;
+  }
+
+  .intro-by b {
+    display: block;
+  }
+
+  .intro-note {
+    font-size: 1.1em;
+  }
+}
+
+@keyframes intro-turn {
+  to { transform: rotate(1turn); }
+}
+
+/* Both gloves run through this one: the right one is mirrored, so for it "from the left" is from the right. */
+@keyframes intro-punch {
+  from { transform: translateX(-50vw); animation-timing-function: ease-in; }
+  45% { transform: translateX(var(--reach)); animation-timing-function: ease-out; }
+}
+
+@keyframes intro-pow {
+  from { transform: scale(0) rotate(-12deg); }
+  65% { transform: scale(1.09) rotate(2deg); }
+}
+
+@keyframes intro-stamp {
+  from { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes intro-fade {
+  from { opacity: 0; }
+}
+
+@keyframes intro-tape {
+  from { transform: translateX(-110vw); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .intro::before,
+  .intro * {
+    animation: none;
+  }
+
   .btn:active,
   .stat-card-btn:active,
   .badge-popup,

@@ -13,9 +13,34 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
+  <section id="intro" class="intro" aria-label="Huss Cam">
+    <div class="intro-art">
+      <svg class="intro-burst" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="534,11 583,117 659,73 687,156 787,115 777,222 853,235 844,312 959,328 883,416 964,466 891,527 936,594 867,636 930,734 814,734 826,825 735,813 731,921 638,867 596,940 529,891 466,989 417,883 341,927 313,844 213,885 223,778 147,765 156,688 41,672 117,584 36,534 109,473 64,406 133,364 70,266 186,266 174,175 265,187 269,79 362,133 404,60 471,109"/>
+      </svg>
+      <h2 class="intro-title" aria-label="Huss Cam">
+        <svg viewBox="0 0 455 190" aria-hidden="true"><text x="14" y="176" textLength="427" lengthAdjust="spacingAndGlyphs">HUSS</text></svg>
+        <svg viewBox="0 0 384 190" aria-hidden="true"><text x="14" y="176" textLength="356" lengthAdjust="spacingAndGlyphs">CAM</text></svg>
+      </h2>
+      <svg class="intro-glove" viewBox="0 0 230 170" aria-hidden="true">
+        <g id="glove">
+          <path class="glove-red" d="M58 42C74 18 112 8 150 11c44 4 70 34 69 72-1 40-32 68-77 68-34 0-62-4-84-13z"/>
+          <path class="glove-red" d="M72 80c-4-26 14-40 40-39 28 1 52 14 50 33-2 18-24 20-42 19-16-1-22 6-24 18"/>
+          <path class="glove-shine" d="M176 36c14 7 23 19 26 34"/>
+          <path class="glove-cuff" d="M10 48l50-11v106l-50-9z"/>
+          <path class="glove-band" d="M27 44.5l15-3.3v98.5l-15-2.7z"/>
+        </g>
+      </svg>
+      <svg class="intro-glove intro-glove-right" viewBox="0 0 230 170" aria-hidden="true"><use href="#glove"/></svg>
+    </div>
+    <p class="intro-by"><span>made by <b>bruhkid hussius 3000</b></span></p>
+    <button id="start-btn" class="btn btn-red intro-start" type="button" disabled>LOADING</button>
+    <p class="intro-note">Your camera turns on when you press START. Its picture never leaves this device.</p>
+  </section>
+
   <div id="paper-flash" class="paper-flash" aria-hidden="true"></div>
 
-  <div class="poster">
+  <div class="poster" inert>
     <header class="masthead">
       <div class="masthead-inner">
         <h1 class="brand">HUSS CAM</h1>

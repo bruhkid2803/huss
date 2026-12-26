@@ -5,13 +5,14 @@ Cross your chest with your hand, and your webcam goes **"HUSS!"** like a boxer. 
 **Play: https://bruhkid2803.github.io/huss/**
 
 1. Open the link in Chrome or Edge, best on a computer.
-2. Allow the camera.
+2. Press **START** when it pops up, and allow the camera.
 3. Sit back until it sees your shoulders, then cross your chest with one hand.
 
 The first visit loads about 19 MB, so give it a moment. If the camera does not start inside a chat app, open the link in the browser itself.
 
 ## Your camera stays yours
 
+- The camera stays off until you press **START**.
 - Your browser works on the camera picture itself. The picture is never uploaded, and there is no server that could receive it.
 - The page's own rules forbid it to contact any address but its own.
 - The microphone stays off until you press **RECORD MY HUSS**, and it is on for those 3 seconds only.
