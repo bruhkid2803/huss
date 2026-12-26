@@ -645,12 +645,14 @@ async function lookFrame(t, myRun) {
       t: perfNow,
       hands: trackedHands,
       chestWidth: out.chest?.width,
+      lowestY: out.chest?.bottom,
       enabled: canStartByHold,
     });
     const rock = rockHold.update({
       t: perfNow,
       hands: trackedHands,
       chestWidth: out.chest?.width,
+      lowestY: out.chest?.bottom,
       enabled: canStartByHold && !(thumb.progress > 0.06),
     });
     if (thumb.triggered) {

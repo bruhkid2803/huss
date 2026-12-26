@@ -149,7 +149,8 @@ export function createThumbHold({
     state = null;
   }
 
-  function update({ t, hands = [], chestWidth = 180, enabled = true } = {}) {
+  // A hand that hangs beside the hip often looks like a thumb up, so a hand below lowestY does not count.
+  function update({ t, hands = [], chestWidth = 180, lowestY = Infinity, enabled = true } = {}) {
     if (!enabled || t < cooldownUntil) {
       state = null;
       return { progress: 0, triggered: false, hand: null };
@@ -157,7 +158,7 @@ export function createThumbHold({
 
     const width = Number.isFinite(chestWidth) && chestWidth > 20 ? chestWidth : 180;
     const thumbs = hands.filter(
-      (h) => h && h.posture === posture && Number.isFinite(h.x) && Number.isFinite(h.y)
+      (h) => h && h.posture === posture && Number.isFinite(h.x) && Number.isFinite(h.y) && h.y <= lowestY
     );
 
     if (!thumbs.length) {
