@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Huss Cam</title>
+  <link rel="icon" href="huss.ico" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="window.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div id="paper-flash" class="paper-flash" aria-hidden="true"></div>
+
+  <div class="poster">
+    <header class="masthead">
+      <div class="masthead-inner">
+        <h1 class="brand">HUSS CAM</h1>
+        <div class="masthead-center">
+          <p id="status" class="status-sticker" role="status" aria-live="polite">Starting camera...</p>
+          <button id="unlock-btn" class="btn btn-red unlock-btn" type="button" hidden>CLICK ONCE FOR SOUND</button>
+        </div>
+        <nav class="controls" aria-label="Controls">
+          <button id="round-btn" class="btn btn-red" type="button">30s ROUND</button>
+          <button id="fight-btn" class="btn btn-ink" type="button">FIGHT</button>
+          <button id="replay-btn" class="btn btn-sticker" type="button">REPLAY</button>
+          <button id="mini-btn" class="btn btn-sticker" type="button" aria-pressed="false" hidden>SMALL WINDOW</button>
+          <button id="mute-btn" class="btn btn-sticker" type="button" aria-pressed="false">MUTE</button>
+          <button id="settings-btn" class="btn btn-sticker" type="button">SETTINGS</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="board">
+      <div id="stage-slot" class="stage-slot">
+        <section id="stage-frame" class="stage-frame" aria-label="Live camera">
+          <div id="stage" class="stage">
+            <video id="video" class="video" autoplay muted playsinline></video>
+            <canvas id="overlay" class="overlay"></canvas>
+            <div id="stamps" class="stamps" aria-hidden="true"></div>
+
+            <div id="fight-hud" class="fight-hud" hidden aria-live="polite">
+              <div class="fight-hud-top">
+                <div class="fight-foe">
+                  <span id="fight-foe-num" class="fight-foe-num">1/3</span>
+                  <span id="fight-foe-name" class="fight-foe-name">THE BAG</span>
+                </div>
+                <div class="fight-hud-meta">
+                  <span id="fight-hp-text" class="fight-hp-text">100 / 100</span>
+                  <span id="fight-clock" class="fight-clock">90s</span>
+                </div>
+              </div>
+              <div
+                id="fight-bar"
+                class="fight-bar"
+                role="meter"
+                aria-label="Opponent health"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="100"
+              >
+                <div id="fight-bar-fill" class="fight-bar-fill"></div>
+              </div>
+            </div>
+
+            <div id="fight-guard" class="fight-guard" hidden aria-live="assertive">
+              <div class="fight-guard-row">
+                <span id="fight-guard-text" class="fight-guard-text">GUARD UP! USE A FIST</span>
+                <span id="fight-guard-time" class="fight-guard-time">6s</span>
+              </div>
+              <div class="fight-guard-meter" aria-hidden="true">
+                <div id="fight-guard-fill" class="fight-guard-fill"></div>
+              </div>
+            </div>
+
+            <div id="badge-popup" class="badge-popup" role="status" aria-live="polite" hidden>
+              <span class="badge-popup-tag">NEW BADGE</span>
+              <span id="badge-popup-name" class="badge-popup-name"></span>
+              <span id="badge-popup-how" class="badge-popup-how"></span>
+            </div>
+
+            <section id="loading" class="poster-cover" aria-live="polite">
+              <div class="poster-card">
+                <p class="poster-card-tag">HUSS CAM</p>
+                <h2 id="loading-title" class="poster-card-title">STARTING CAMERA...</h2>
+                <p id="loading-help" class="poster-card-help">Getting hand tracking ready.</p>
+              </div>
+            </section>
+
+            <section id="trouble" class="poster-cover" hidden aria-live="assertive">
+              <div class="poster-card poster-card-trouble">
+                <p class="poster-card-tag poster-card-tag-red">CAMERA CHECK</p>
+                <h2 id="trouble-title" class="poster-card-title"></h2>
+                <p id="trouble-help" class="poster-card-help"></p>
+                <button id="retry" class="btn btn-red btn-big" type="button">TRY AGAIN</button>
+              </div>
+            </section>
+
+            <div id="round-banner" class="round-banner" hidden aria-live="assertive">
+              <div id="round-card" class="round-card">
+                <p id="round-kicker" class="round-kicker"></p>
+                <p id="round-big" class="round-big"></p>
+                <p id="round-sub" class="round-sub"></p>
+                <p id="round-new-best" class="new-best-stamp" hidden>NEW BEST!</p>
+              </div>
+            </div>
+
+            <div id="fight-banner" class="round-banner" hidden aria-live="assertive">
+              <div id="fight-card" class="round-card">
+                <p id="fight-kicker" class="round-kicker"></p>
+                <p id="fight-big" class="round-big"></p>
+                <p id="fight-sub" class="round-sub"></p>
+                <p id="fight-new-best" class="new-best-stamp" hidden>NEW BEST!</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="mini-placeholder" class="stage-frame mini-placeholder" hidden aria-live="polite">
+          <div class="stage mini-placeholder-stage">
+            <div class="poster-cover">
+              <div class="poster-card">
+                <p class="poster-card-tag">SMALL WINDOW</p>
+                <h2 class="poster-card-title">HUSS CAM IS IN THE SMALL WINDOW</h2>
+                <button id="bring-back-btn" class="btn btn-red btn-big" type="button">BRING IT BACK</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="scoreboard" aria-label="Scoreboard">
+        <button id="count-panel" class="stat-card stat-card-btn" type="button" aria-label="Husses. Open My Stats">
+          <span id="count-idle" class="stat-body">
+            <span class="stat-head">
+              <span class="stat-label">HUSSES</span>
+              <span class="stat-meta stat-meta-link">MY STATS</span>
+            </span>
+            <span id="total-count" class="stat-num">0</span>
+          </span>
+          <span id="count-round" class="round-split" hidden>
+            <span class="round-col">
+              <span class="stat-label">TIME</span>
+              <span id="round-clock" class="stat-num">30</span>
+            </span>
+            <span class="round-col round-col-divider">
+              <span class="stat-label">ROUND</span>
+              <span id="round-count" class="stat-num">0</span>
+            </span>
+          </span>
+        </button>
+
+        <section class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label">SPEED</span>
+            <span id="best-speed-label" class="stat-meta">BEST 0.0</span>
+          </div>
+          <div class="speed-row">
+            <span id="last-speed" class="stat-num">0.0</span>
+            <div class="speed-detail">
+              <span id="speed-word" class="speed-word"></span>
+              <span id="speed-rate" class="speed-rate"></span>
+            </div>
+          </div>
+          <div
+            id="speed-meter"
+            class="speed-meter"
+            role="meter"
+            aria-label="Last hand crossing speed"
+            aria-valuemin="0"
+            aria-valuemax="12"
+            aria-valuenow="0"
+          >
+            <div id="speed-fill" class="speed-fill"></div>
+            <div id="speed-pb" class="speed-pb" hidden title="Personal best"></div>
+          </div>
+        </section>
+
+        <section id="combo-panel" class="stat-card stat-card-ink">
+          <div id="combo-idle" class="stat-body">
+            <div class="best-split">
+              <div class="best-col">
+                <span class="stat-label stat-label-yellow">30s BEST</span>
+                <span id="best-round" class="stat-num stat-num-paper stat-num-split">0</span>
+              </div>
+              <div class="best-col best-col-divider">
+                <span class="stat-label stat-label-yellow">FIGHT BEST</span>
+                <span id="best-fight" class="stat-num stat-num-paper stat-num-split">--</span>
+              </div>
+            </div>
+            <p id="best-combo-label" class="best-combo-line"></p>
+            <p class="thumb-hint">THUMB UP = ROUND · ROCK ON = FIGHT</p>
+          </div>
+          <div id="combo-live" class="stat-body" hidden>
+            <div class="stat-head">
+              <span class="stat-label stat-label-yellow">COMBO</span>
+              <span id="live-best-combo" class="stat-meta stat-meta-paper"></span>
+            </div>
+            <div id="combo-count" class="stat-num stat-num-yellow">x2</div>
+            <div class="combo-meter" aria-hidden="true">
+              <div id="combo-fill" class="combo-fill"></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-card">
+      <p class="drop-title">DROP A SOUND OR VIDEO</p>
+      <p class="drop-help">MP3, WAV, OGG, M4A, MP4, MOV, or WEBM</p>
+    </div>
+  </div>
+
+  <input
+    id="studio-file-input"
+    class="sr-only"
+    type="file"
+    accept=".mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,.mp4,.m4v,.mov,.webm,audio/*,video/*"
+  >
+
+  <dialog id="settings-dialog" class="poster-dialog settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 id="settings-title" class="dialog-title">SETTINGS</h2>
+      <button id="settings-close" class="btn btn-ink" type="button">CLOSE</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="setting-group">
+        <label for="volume-range" class="setting-label">
+          <span>Volume</span>
+          <span id="volume-value" class="setting-val">80%</span>
+        </label>
+        <div class="setting-row">
+          <input id="volume-range" class="poster-range" type="range" min="0" max="100" step="1" value="80">
+          <button id="dialog-mute-btn" class="btn btn-sticker" type="button" aria-pressed="false">MUTE</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label for="sensitivity-range" class="setting-label">
+          <span>How easily a move counts</span>
+          <span id="sensitivity-value" class="setting-val">50%</span>
+        </label>
+        <div class="setting-row">
+          <span class="range-end">Stricter</span>
+          <input id="sensitivity-range" class="poster-range" type="range" min="0" max="100" step="1" value="50">
+          <span class="range-end">Easier</span>
+        </div>
+      </div>
+
+      <div class="setting-actions">
+        <button id="hear-btn" class="btn btn-red" type="button">HEAR IT</button>
+        <span id="settings-note" class="setting-note" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="setting-group setting-section">
+        <p class="setting-label">Sounds</p>
+        <div class="sound-rows">
+          <div class="sound-row">
+            <label for="sound-any" class="sound-row-label">Every huss</label>
+            <select id="sound-any" class="poster-select" data-slot="any"></select>
+            <button class="btn btn-sticker btn-small sound-play-btn" data-slot="any" type="button" aria-label="Play every huss sound">PLAY</button>
+          </div>
+          <div class="sound-row">
+            <label for="sound-fist" class="sound-row-label">Fist</label>
+            <select id="sound-fist" class="poster-select" data-slot="fist"></select>
+            <button class="btn btn-sticker btn-small sound-play-btn" data-slot="fist" type="button" aria-label="Play fist sound">PLAY</button>
+          </div>
+          <div class="sound-row">
+            <label for="sound-victory" class="sound-row-label">Victory</label>
+            <select id="sound-victory" class="poster-select" data-slot="victory"></select>
+            <button class="btn btn-sticker btn-small sound-play-btn" data-slot="victory" type="button" aria-label="Play victory sound">PLAY</button>
+          </div>
+          <div class="sound-row">
+            <label for="sound-double" class="sound-row-label">Double huss</label>
+            <select id="sound-double" class="poster-select" data-slot="double"></select>
+            <button class="btn btn-sticker btn-small sound-play-btn" data-slot="double" type="button" aria-label="Play double huss sound">PLAY</button>
+          </div>
+        </div>
+        <div class="setting-actions">
+          <button id="choose-file-btn" class="btn btn-ink" type="button">CHOOSE A FILE</button>
+          <button id="record-huss-btn" class="btn btn-red" type="button">RECORD MY HUSS</button>
+        </div>
+        <p class="setting-help">Or drop any sound or video anywhere on the window.</p>
+      </div>
+
+      <div id="camera-group" class="setting-group setting-section" hidden>
+        <label for="camera-select" class="setting-label">
+          <span>Camera</span>
+        </label>
+        <select id="camera-select" class="poster-select"></select>
+      </div>
+
+      <div class="setting-group setting-section">
+        <label class="switch-row" for="replay-switch">
+          <input id="replay-switch" class="poster-switch-input" type="checkbox" role="switch" checked>
+          <span class="poster-switch-track" aria-hidden="true"></span>
+          <span class="switch-text">Keep the last seconds for a replay</span>
+        </label>
+        <p id="replay-switch-note" class="setting-help" hidden></p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="studio-dialog" class="poster-dialog studio-dialog" aria-labelledby="studio-title">
+    <div class="dialog-head">
+      <h2 id="studio-title" class="dialog-title">SOUND STUDIO</h2>
+      <button id="studio-close" class="btn btn-ink" type="button">CLOSE</button>
+    </div>
+
+    <div class="dialog-body">
+      <div id="studio-busy" class="studio-state" hidden aria-live="polite">
+        <p id="studio-busy-text" class="studio-busy-text">Looking for the huss...</p>
+      </div>
+
+      <div id="studio-error-view" class="studio-state" hidden aria-live="assertive">
+        <p id="studio-error-title" class="studio-error-title"></p>
+        <p id="studio-error-text" class="studio-error-text"></p>
+        <div class="setting-actions">
+          <button id="studio-error-choose" class="btn btn-ink" type="button">CHOOSE ANOTHER FILE</button>
+          <button id="studio-error-record" class="btn btn-red" type="button">RECORD MY HUSS</button>
+          <button id="studio-error-cancel" class="btn btn-sticker" type="button">CANCEL</button>
+        </div>
+      </div>
+
+      <div id="studio-mic-view" class="studio-state studio-mic-state" hidden aria-live="polite">
+        <p id="studio-mic-kicker" class="round-kicker">GET READY</p>
+        <p id="studio-mic-big" class="studio-mic-big">3</p>
+        <p id="studio-mic-help" class="setting-help">Do your huss right after 1.</p>
+        <div id="studio-level-wrap" class="studio-level-wrap" hidden aria-label="Microphone level">
+          <div id="studio-level-fill" class="studio-level-fill"></div>
+        </div>
+        <div class="setting-actions">
+          <button id="studio-mic-cancel" class="btn btn-sticker" type="button">CANCEL</button>
+        </div>
+      </div>
+
+      <div id="studio-editor" class="studio-editor" hidden>
+        <p id="studio-source" class="studio-source"></p>
+        <p id="studio-moments-hint" class="setting-help"></p>
+
+        <div class="studio-wave-stage">
+          <div id="studio-moments" class="studio-moments" aria-label="Found moments"></div>
+          <div id="studio-wave-box" class="studio-wave-box">
+            <canvas id="studio-wave" class="studio-wave" width="680" height="160"></canvas>
+            <button
+              id="studio-handle-start"
+              class="studio-handle studio-handle-start"
+              type="button"
+              role="slider"
+              aria-label="Start of sound"
+            ></button>
+            <button
+              id="studio-handle-end"
+              class="studio-handle studio-handle-end"
+              type="button"
+              role="slider"
+              aria-label="End of sound"
+            ></button>
+          </div>
+        </div>
+
+        <div class="studio-play-row">
+          <button id="studio-play" class="btn btn-red" type="button">PLAY</button>
+          <span id="studio-time" class="studio-time"></span>
+          <span id="studio-editor-note" class="setting-note" role="status" aria-live="polite"></span>
+        </div>
+
+        <fieldset class="studio-slots">
+          <legend class="setting-label">Use it for</legend>
+          <div class="studio-slot-grid">
+            <label class="slot-choice">
+              <input type="radio" name="studio-slot" value="any" checked>
+              <span>EVERY HUSS</span>
+            </label>
+            <label class="slot-choice">
+              <input type="radio" name="studio-slot" value="fist">
+              <span>FIST</span>
+            </label>
+            <label class="slot-choice">
+              <input type="radio" name="studio-slot" value="victory">
+              <span>VICTORY</span>
+            </label>
+            <label class="slot-choice">
+              <input type="radio" name="studio-slot" value="double">
+              <span>DOUBLE HUSS</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="setting-actions">
+          <button id="studio-use" class="btn btn-red" type="button">USE THIS SOUND</button>
+          <button id="studio-cancel" class="btn btn-sticker" type="button">CANCEL</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="replay-dialog" class="poster-dialog replay-dialog" aria-labelledby="replay-title">
+    <div class="dialog-head">
+      <h2 id="replay-title" class="dialog-title">REPLAY</h2>
+      <button id="replay-close" class="btn btn-ink" type="button">CLOSE</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="replay-video-frame">
+        <video id="replay-video" class="replay-video" loop playsinline controls></video>
+      </div>
+      <p id="replay-note" class="setting-note" role="status" aria-live="polite"></p>
+      <div class="setting-actions">
+        <button id="replay-save-btn" class="btn btn-red" type="button">SAVE VIDEO</button>
+        <button id="replay-discard-btn" class="btn btn-sticker" type="button">THROW AWAY</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="stats-dialog" class="poster-dialog stats-dialog" aria-labelledby="stats-title">
+    <div class="dialog-head">
+      <h2 id="stats-title" class="dialog-title">MY STATS</h2>
+      <button id="stats-close" class="btn btn-ink" type="button">CLOSE</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="stats-grid stats-grid-4">
+        <div class="stats-tile">
+          <span class="stats-tile-label">ALL HUSSES</span>
+          <span id="stats-all" class="stats-tile-num">0</span>
+        </div>
+        <div class="stats-tile">
+          <span class="stats-tile-label">TODAY</span>
+          <span id="stats-today" class="stats-tile-num">0</span>
+        </div>
+        <div class="stats-tile">
+          <span class="stats-tile-label">DAYS IN A ROW</span>
+          <span id="stats-days" class="stats-tile-num">0</span>
+        </div>
+        <div class="stats-tile">
+          <span class="stats-tile-label">LONGEST ROW</span>
+          <span id="stats-longest" class="stats-tile-num">0</span>
+        </div>
+      </div>
+
+      <div class="stats-grid stats-grid-4">
+        <div class="stats-tile stats-tile-ink">
+          <span class="stats-tile-label stats-tile-label-yellow">BEST SPEED</span>
+          <span id="stats-best-speed" class="stats-tile-num stats-tile-num-paper">0.0</span>
+        </div>
+        <div class="stats-tile stats-tile-ink">
+          <span class="stats-tile-label stats-tile-label-yellow">BEST COMBO</span>
+          <span id="stats-best-combo" class="stats-tile-num stats-tile-num-paper">0</span>
+        </div>
+        <div class="stats-tile stats-tile-ink">
+          <span class="stats-tile-label stats-tile-label-yellow">30s ROUND</span>
+          <span id="stats-best-round" class="stats-tile-num stats-tile-num-paper">0</span>
+        </div>
+        <div class="stats-tile stats-tile-ink">
+          <span class="stats-tile-label stats-tile-label-yellow">BEST FIGHT</span>
+          <span id="stats-best-fight" class="stats-tile-num stats-tile-num-paper">--</span>
+        </div>
+      </div>
+
+      <div class="setting-group setting-section">
+        <div class="setting-label">
+          <span>Badges</span>
+          <span id="stats-badge-count" class="setting-val">0 / 9</span>
+        </div>
+        <div id="stats-badges" class="badges-grid"></div>
+      </div>
+
+      <div class="setting-group setting-section">
+        <div id="reset-idle" class="setting-actions">
+          <button id="reset-all-btn" class="btn btn-sticker" type="button">RESET EVERYTHING</button>
+          <span id="stats-note" class="setting-note" role="status" aria-live="polite"></span>
+        </div>
+        <div id="reset-confirm" class="reset-confirm" hidden>
+          <p class="reset-question">Clear all husses, days in a row, badges, and best scores?</p>
+          <div class="setting-actions">
+            <button id="reset-yes-btn" class="btn btn-red" type="button">YES, RESET EVERYTHING</button>
+            <button id="reset-no-btn" class="btn btn-sticker" type="button">CANCEL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
