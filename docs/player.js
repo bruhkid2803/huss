@@ -97,7 +97,7 @@ export function createPlayer() {
     context = volume = mute = analyser = null;
   }
 
-  // A recorded huss takes the place of the one made in code. The website has one of its own, a fresh copy of the laptop app has none.
+  // The recorded huss takes the place of the one made in code, which stays as a spare.
   if (context) {
     fetch('huss.wav')
       .then(answer => answer.ok ? answer.arrayBuffer() : null)
