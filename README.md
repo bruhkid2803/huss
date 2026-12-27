@@ -21,6 +21,6 @@ The first visit loads about 19 MB, so give it a moment. If the camera does not s
 
 ## What is in here
 
-`docs/` is the whole website: plain files, with nothing loaded from anywhere else. The hand and body tracking is [MediaPipe](https://github.com/google-ai-edge/mediapipe) by Google, under the Apache License 2.0. See `docs/mediapipe/LICENSE`, `docs/mediapipe/NOTICE` and `docs/models/LICENSE`.
+`docs/` is the whole website: plain files, with nothing loaded from anywhere else. The hand and body tracking is [MediaPipe](https://github.com/google-ai-edge/mediapipe) by Google, under the Apache License 2.0. See `docs/mediapipe/LICENSE`, `docs/mediapipe/NOTICE` and `docs/models/LICENSE`. The huss (`docs/huss.wav`) was made for this page with ElevenLabs.
 
 Questions and changes from outside are switched off here.
